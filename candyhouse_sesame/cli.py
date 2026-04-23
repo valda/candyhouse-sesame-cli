@@ -57,9 +57,9 @@ def _build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     args = _build_parser().parse_args(argv)
     api_key, secret_key, uuid = _load_credentials()
-    client = SesameClient(api_key, secret_key, uuid)
 
     try:
+        client = SesameClient(api_key, secret_key, uuid)
         if args.command == "status":
             result = client.status()
         else:

@@ -56,12 +56,19 @@ class SesameClient:
             raise SesameError(
                 "api_key, secret_key, and device_uuid are all required"
             )
-        if len(secret_key) != 32:
+        try:
+            secret_key_bytes = bytes.fromhex(secret_key)
+        except ValueError as e:
             raise SesameError(
-                f"secret_key must be 32 hex chars (got {len(secret_key)})"
+                "secret_key must be a 32-character hex string"
+            ) from e
+        if len(secret_key_bytes) != 16:
+            raise SesameError(
+                f"secret_key must decode to 16 bytes (got {len(secret_key_bytes)})"
             )
         self.api_key = api_key
         self.secret_key = secret_key
+        self._secret_key_bytes = secret_key_bytes
         self.device_uuid = device_uuid
         self.base_url = base_url.rstrip("/")
         self.timeout = timeout
@@ -78,7 +85,7 @@ class SesameClient:
         ts = int(time.time())
         ts_le = ts.to_bytes(4, byteorder="little")
         message = ts_le[1:4]
-        cmac = CMAC.new(bytes.fromhex(self.secret_key), ciphermod=AES)
+        cmac = CMAC.new(self._secret_key_bytes, ciphermod=AES)
         cmac.update(message)
         return cmac.hexdigest()
 

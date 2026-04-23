@@ -1,6 +1,6 @@
 """CLI for CANDY HOUSE Sesame smart locks via the public Web API."""
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 from .client import SesameClient, SesameError
 

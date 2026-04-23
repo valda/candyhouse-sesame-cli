@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "candyhouse-sesame-cli"
-version = "0.1.0"
+version = "0.1.1"
 description = "CLI for CANDY HOUSE Sesame smart locks via the public Web API"
 readme = "README.md"
 license = { file = "LICENSE" }
@@ -40,5 +40,13 @@ Issues = "https://github.com/valda/candyhouse-sesame-cli/issues"
 [project.scripts]
 sesame = "candyhouse_sesame.cli:main"
 
+[dependency-groups]
+test = [
+  "pytest>=8",
+]
+
 [tool.hatch.build.targets.wheel]
 packages = ["candyhouse_sesame"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
