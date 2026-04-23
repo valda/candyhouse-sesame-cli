@@ -10,26 +10,28 @@ The project intentionally stays minimal: a single runtime dependency (`pycryptod
 
 ## Development commands
 
-This repository has no venv of its own; use `uvx` to run against the project without installing.
+Use `uv` / `uvx` for everything — no system-wide installs. Runtime deps (`pycryptodome`) are declared in `pyproject.toml`, and `pytest` lives in the `test` dependency group — do **not** pass them via `--with` on the command line, that masks version drift. `uv sync` will manage a `.venv/` for test runs; the `uvx --from .` one-shot commands don't need it.
 
 ```sh
 # Run the CLI from source (requires SESAME_* env vars for real calls)
-uvx --with pycryptodome --from . python -m candyhouse_sesame <status|lock|unlock|toggle>
+uvx --from . sesame <status|lock|unlock|toggle>
+# or, equivalently:
+uvx --from . python -m candyhouse_sesame <status|lock|unlock|toggle>
 
 # Ad-hoc Python against the source tree
-uvx --with pycryptodome --from . python -c "from candyhouse_sesame import SesameClient; ..."
-
-# Build sdist + wheel
-uvx --from build python -m build
+uvx --from . python -c "from candyhouse_sesame import SesameClient; ..."
 
 # Run the test suite (offline — HTTP is monkeypatched)
-uvx --with pycryptodome --with-editable . --from pytest pytest
+uv run --group test pytest
 
 # Run a single test / file
-uvx --with pycryptodome --with-editable . --from pytest pytest tests/test_client.py::test_generate_sign_matches_independent_cmac -v
+uv run --group test pytest tests/test_client.py::test_generate_sign_matches_independent_cmac -v
+
+# Build sdist + wheel
+uvx --from build pyproject-build
 ```
 
-No linter or type-checker is configured; don't add one without being asked. The test suite lives in `tests/` and uses pytest with a `urlopen` fixture from `tests/conftest.py` that records requests and stubs responses — all tests are fully offline.
+No linter or type-checker is configured; don't add one without being asked. The test suite lives in `tests/` and uses pytest with a `urlopen` fixture from `tests/conftest.py` that records requests and stubs responses — **all tests are fully offline and must stay that way**. When adding tests, always monkeypatch `urllib.request.urlopen` (or extend the existing fixture); never hit the real Sesame Web API or PyPI from the suite, including in CI.
 
 ## Architecture
 
@@ -71,3 +73,16 @@ The secret key is 32 hex chars → 16 bytes (AES-128). It is decoded once in `__
 - Console script: `sesame = candyhouse_sesame.cli:main` (defined in `pyproject.toml`).
 - Python floor: 3.9. `from __future__ import annotations` is used so `tuple[str, str, str]` / `dict[str, Any]` syntax is fine at runtime on 3.9.
 - Version is defined once in `candyhouse_sesame/__init__.py` as `__version__` and re-used by the CLI's `--version`; keep `pyproject.toml`'s `version` in sync when bumping.
+
+## Release
+
+PyPI credentials live in `~/.pypirc`. Typical bump-to-release flow:
+
+1. Bump the version in **both** `candyhouse_sesame/__init__.py` (`__version__`) and `pyproject.toml` (`[project].version`) — they must match.
+2. Update `README.md` / `CHANGELOG` if the release is user-visible, then commit using a Conventional Commit subject (Japanese, ≤ 50 chars), e.g. `chore: v0.1.2 リリース`.
+3. Tag the commit `vX.Y.Z` and push both the branch and the tag (`git push && git push origin vX.Y.Z`).
+4. Clean previous artifacts and build: `rm -rf dist/ && uvx --from build pyproject-build` — produces `dist/*.tar.gz` and `dist/*.whl`.
+5. Sanity-check the artifacts: `uvx twine check dist/*`.
+6. Upload: `uvx twine upload dist/*` (reads `~/.pypirc`).
+
+Do not upload without a matching git tag — the tag is the release's source of truth for reproducing the build later.
