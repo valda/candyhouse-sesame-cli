@@ -1,0 +1,44 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "candyhouse-sesame-cli"
+version = "0.1.0"
+description = "CLI for CANDY HOUSE Sesame smart locks via the public Web API"
+readme = "README.md"
+license = { file = "LICENSE" }
+authors = [
+  { name = "YAMAGUCHI Seiji", email = "valda@underscore.jp" },
+]
+keywords = ["sesame", "candyhouse", "smart-lock", "home-automation", "cli"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Intended Audience :: End Users/Desktop",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Home Automation",
+]
+requires-python = ">=3.9"
+dependencies = [
+  "pycryptodome>=3.19",
+]
+
+[project.urls]
+Homepage = "https://github.com/valda/candyhouse-sesame-cli"
+Repository = "https://github.com/valda/candyhouse-sesame-cli"
+Issues = "https://github.com/valda/candyhouse-sesame-cli/issues"
+
+[project.scripts]
+sesame = "candyhouse_sesame.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["candyhouse_sesame"]
